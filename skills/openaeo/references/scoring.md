@@ -54,6 +54,8 @@ Put the count of each label in the report. The biggest label is usually the firs
 - **Up for grabs:** answers that recommend no vendor at all. Those questions aren't won by anyone yet.
 - **Searched vs from memory:** an answer with cited links probably searched the web; one with none probably answered from what the model already knew. They need different fixes. Pages and third-party lists change searched answers quickly. Answers from memory move slowly, through how widely and consistently the brand is described across the web.
 - **Cited but not recommended:** answers that cite the brand's site but recommend others. Open the cited page: it's being used as a source, so it's missing the thing that would make the AI pick the brand (a clear "who it's for", pricing, a comparison).
+- **Recommended against (shadow rung) & mention framing:** on detailed, requirements-heavy prompts, models sometimes explicitly advise *against* a product ("avoid X if you need SOC 2"). Note the framing around every brand mention — `favorable`, `neutral`, `hedged`, or `negative` — and trace any negative claim to its source page.
+- **Self-promotional listicle risk:** for emerging brands, ranking yourself #1 in your own "best [category]" guide often gets the page *cited* while the answer recommends established competitors harvested from your list. Check whether your own buyer guides are feeding competitor recommendations, and weight effort toward third-party consensus (reviews, communities, earned media, YouTube) alongside honest comparisons.
 
 ## Honesty
 

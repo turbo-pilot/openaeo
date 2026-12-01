@@ -1,6 +1,6 @@
 ---
 name: openaeo
-description: OpenAEO, a free one-time AEO (AI search visibility) audit from Jam. Builds the questions a brand's buyers ask AI, asks Claude and the other AI engines, scores mentions vs citations vs recommendations, finds what AI gets wrong, works out why competitors get picked, checks the site, tests coding agents on the docs and ranks the fixes. Free, no API keys. Use when someone asks how they show up in ChatGPT or AI search, why AI recommends their competitors, or wants to do AEO / GEO themselves.
+description: OpenAEO, a free one-time AEO (AI search visibility), agent-readiness, and technical SEO/schema audit. Builds the questions a brand's buyers ask AI, asks Claude and the other AI engines, scores mentions vs citations vs recommendations, audits accuracy, works out why competitors win, checks agent readiness, technical/on-page SEO and JSON-LD schema, tests coding-agent defaults, drafts fixes, and sets up attribution. Free, no API keys. Use when someone asks how they show up in ChatGPT or AI search, why AI recommends competitors, how to make a site agent-ready, or wants an AEO / GEO / technical SEO / schema audit.
 license: MIT
 ---
 
@@ -21,6 +21,23 @@ Everything goes in an `aeo/` folder in the working directory:
 | `aeo/accuracy.md`, `aeo/competitors.md`, `aeo/agents.md` | notes from Steps 4, 5 and 7 |
 | `aeo/report.md` | the report and the ranked fix list |
 | `aeo/fixes/` | drafted pages, emails and edits |
+
+## Reference routing
+
+Load only the references needed for the current step or user question:
+
+| Need | Reference |
+|---|---|
+| Agent readiness (`AR-FIND-01`, `AR-READ-01/02`, `AR-ACT-10`), `llms-full.txt`, `/pricing.md`, Markdown mirrors, WebMCP, product `SKILL.md`, store `/checkout` | `references/agent-readiness.md` |
+| Per-engine index/ranking mechanics (Google AIO, ChatGPT, Perplexity, Copilot, Claude/Brave, Meta/Muse), ChatGPT 5.6 format shift, DevTools fan-out extraction | `references/platforms-and-volatility.md` |
+| YouTube text-layer anatomy, LinkedIn per-engine surfaces & `noindex` check, podcasts, communities | `references/channels.md` |
+| Technical & on-page SEO foundations (CWV, titles, H1s, internal links, hreflang, positions 8–20) and JSON-LD schema (`@graph`, retired Google rich results, JS-schema caveat) | `references/seo-and-schema.md` |
+| Link building & third-party authority (page-level link gap, unlinked mentions, AI-cited page prospecting, paid-link risk policy) | `references/link-building.md` |
+| Programmatic SEO at scale (12 playbooks, data defensibility, anti-thin-content QA) | `references/programmatic-seo.md` |
+| Site architecture, URL patterns, internal linking (hub-and-spoke, 3-click rule), and URL migrations | `references/site-architecture.md` |
+| Local SEO (Google Business Profile, NAP & citations, Maps vs. organic diagnosis, policy-safe reviews, location pages) | `references/local-seo.md` |
+| Open Knowledge Format (`/okf/` cross-linked Markdown bundle — honest framing, format, and when to skip) | `references/okf.md` |
+| Multilingual/multi-market AEO and AI shopping surfaces (ChatGPT Shopping, Merchant Center, Shopify/Muse, UCP) | `references/multilingual-and-commerce.md` |
 
 ## Rules
 
@@ -58,7 +75,7 @@ Read the homepage, pricing page and docs for anything the user didn't give you. 
 
 ## Step 1: Build the prompt set
 
-Read `references/prompts.md` and write `aeo/prompts.md`: 20 to 25 discovery prompts that never name the brand, plus 5 branded prompts kept separate. Show the user the list and let them cut or edit it before collecting answers. A wrong prompt set wastes every step after it.
+Read `references/prompts.md` and write `aeo/prompts.md`: 20 to 25 discovery prompts that never name the brand, plus 5 branded prompts kept separate (and optional diagnostic controls and 2–3 multi-turn buying journeys for high-value topics). For non-English or multi-country markets, also read `references/multilingual-and-commerce.md`. Show the user the list and let them cut or edit it before collecting answers. A wrong prompt set wastes every step after it.
 
 ## Step 2: Collect answers
 
@@ -89,17 +106,17 @@ python3 <this skill's folder>/scripts/score_answers.py aeo
 
 It reads `brand.json`, `prompts.md` and every answer file, then writes `aeo/results.json` and prints a table: which tracked brands each answer names, in first-mention order, whether the brand's own site is cited, every cited domain, and answers that name none of the tracked brands.
 
-The script only finds names. Then read every answer yourself and fill its `recommended` list in `results.json`: the brands the answer actually presents as a good choice, in the order it gives them (`[]` if it recommends none). Follow `references/scoring.md`. Run the script again: it keeps your lists and adds the recommendation numbers (recommended rate, first place, position, share of voice for every brand). Then label every lost prompt with one of the five reasons in `references/scoring.md` ("Why you lost each question"), and compare category words with buyer words. Note brands the answers recommend that aren't in `brand.json`; if one shows up in 2 or more answers, it's a competitor the user wasn't tracking. Add it and rerun the script.
+The script only finds names. Then read every answer yourself and fill its `recommended` list in `results.json`: the brands the answer actually presents as a good choice, in the order it gives them (`[]` if it recommends none). Follow `references/scoring.md` — also note mention framing (`favorable`, `neutral`, `hedged`, `negative`) and any "recommended against" warnings. Run the script again: it keeps your lists and adds the recommendation numbers (recommended rate, first place, position, share of voice for every brand). Then label every lost prompt with one of the five reasons in `references/scoring.md` ("Why you lost each question"), and compare category words with buyer words. Note brands the answers recommend that aren't in `brand.json`; if one shows up in 2 or more answers, it's a competitor the user wasn't tracking. Add it and rerun the script.
 
 ## Step 4: Branded accuracy check
 
-Collect answers to the 5 branded prompts the same way. Compare every factual claim (price, plan names, limits, features, integrations, who it's for, what the company is) with the live site. Flag answers that describe a different company with a similar name. Check competitors' comparison and "alternatives" pages first: in Jam's audits they're a common source of wrong facts about a brand. For each wrong claim, record the claim, the truth with the page that shows it, and the URL the answer cited for it, if any. A wrong claim with a cited source is fixable: that page is where the AI got it. Wrong claims about the brand inside discovery answers count too. Save everything to `aeo/accuracy.md`.
+Collect answers to the 5 branded prompts the same way. Compare every factual claim (price, plan names, limits, features, integrations, who it's for, what the company is, plus unsolicited editorial caveats) with the live site. Flag answers that describe a different company with a similar name. Check competitors' comparison and "alternatives" pages first: in Jam's audits they're a common source of wrong facts about a brand. Log each claim using the 7-verdict claim ledger and severity scale in `references/fixes.md` ("Accuracy claim ledger"): claim, verdict, severity, truth with the page that shows it, and the URL the answer cited for it, if any. A wrong claim with a cited source is fixable: that page is where the AI got it. Wrong claims about the brand inside discovery answers count too. Save everything to `aeo/accuracy.md`.
 
 ## Step 5: Why competitors win
 
-Start with YouTube and Reddit: in Jam's data they were the two most-cited sources (`references/jam-data.md`). Search both for the category and the top competitor, and note videos and threads that name competitors and not the brand. Then read `references/competitors.md` and do all of it: the pages AI cites, why it trusts competitors' pages over yours, what ranks on Google for the same questions, the lists and threads that mention competitors and not you, and the brand's profiles on the sites AI leans on. Save the notes to `aeo/competitors.md`.
+Start with YouTube and Reddit: in Jam's data they were the two most-cited sources (`references/jam-data.md`). Search both for the category and the top competitor, and note videos and threads that name competitors and not the brand. Then read `references/competitors.md` and do all of it: classify the citation mix (Owned / Earned / Community), inspect why AI trusts competitors' pages over yours, extract ChatGPT's literal fan-out queries (`references/platforms-and-volatility.md`), check what ranks on Google for the same questions, list the threads/videos/lists that leave you out (`references/channels.md` for YouTube and LinkedIn specifics), and audit the brand's profiles and repeated "cons" across the web. Save the notes to `aeo/competitors.md`.
 
-## Step 6: Site checks
+## Step 6: Site checks (AEO, agent readiness, technical SEO & schema)
 
 Run:
 
@@ -107,13 +124,13 @@ Run:
 python3 <this skill's folder>/scripts/site_check.py <domain> --crawl 40 --out aeo/site-check.json
 ```
 
-It checks AI crawler access (robots.txt and the CDN), pages with no text unless JavaScript runs, prices as plain text, schema, canonicals, llms.txt and sitemap dates, then crawls up to 40 pages from the sitemap for errors, noindex tags, missing canonicals and empty pages. Both scripts use only Python's standard library. If Python isn't available, do the same checks with `curl` by following `references/site-checks.md`.
+It checks AI crawler access (robots.txt including Meta crawlers, and the CDN), pages with no text unless JavaScript runs, prices as plain text, static JSON-LD schema (with the JS-injected schema caveat), canonicals, agent discovery files (`llms.txt`, `llms-full.txt`, `/pricing.md`, `/.well-known/ai-catalog.json`, `Accept: text/markdown`), soft-404 status codes, and sitemap dates, then crawls up to 40 pages from the sitemap for errors, noindex tags, missing canonicals, empty pages, titles, meta descriptions, `<h1>` counts, and `hreflang` tags. Both scripts use only Python's standard library. If Python isn't available, do the same checks with `curl` by following `references/site-checks.md`.
 
-Then read `references/site-checks.md` for what each result means and the checks the script can't do (dead pages AI still cites, server logs, Bing Webmaster Tools, Search Console).
+Then read `references/site-checks.md` for what each result means and the manual checks (dead pages AI still cites, server logs, Bing Webmaster Tools & AI Performance report, Google Search Console & Generative AI report, Brave Search). Use `references/agent-readiness.md` for AgentReady spec checks (`AR-FIND-01`, `AR-READ-01/02`, `AR-ACT-10`, WebMCP, product `SKILL.md`, store `/checkout`) and `references/seo-and-schema.md` for technical/on-page SEO foundations, hreflang validation, and JSON-LD schema templates and eligibility.
 
 ## Step 7: Devtools only (skip if `devtool` is false)
 
-Read `references/devtools.md`. Check whether coding agents recommend the product, whether one can install and use it from the public docs alone, which outdated code agents write from memory, and whether doc examples use current package versions. Save the notes and any test projects under `aeo/agents/` (not under `aeo/answers/`), with the summary in `aeo/agents.md`.
+Read `references/devtools.md`. Check whether coding agents recommend the product, whether one can install and use it from the public docs alone, which outdated code agents write from memory, whether doc examples use current package versions, and what blocks the product from being the coding-agent default (task-to-page map, technical fact ledger, shortest path to a working result). Save the notes and any test projects under `aeo/agents/` (not under `aeo/answers/`), with the summary in `aeo/agents.md`.
 
 ## Step 8: Report and fix list
 
@@ -147,7 +164,7 @@ Read `references/fixes.md`. Ask the user which fixes to draft (default: the top 
 
 ## Step 10: Set up measurement
 
-Read `references/measure.md` and walk the user through tracking AI referrals, signups and demos, so the next run can show business impact and not just mentions.
+Read `references/measure.md` and walk the user through four-layer attribution (exposure, immediate AI referrals, delayed branded/direct visits, and signups/demos) plus an evaluation design (holdout, matched comparison, or interrupted time series), so the next run can show business impact and not just mentions.
 
 ## Step 11: Track it over time
 

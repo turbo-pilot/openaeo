@@ -28,6 +28,7 @@ ROBOTS_TOKENS = {
     "Claude-SearchBot": "search", "Claude-User": "search", "ClaudeBot": "training",
     "Googlebot": "search", "Google-Extended": "grounding", "Bingbot": "search",
     "DuckAssistBot": "search", "MistralAI-User": "search",
+    "meta-webindexer": "search", "meta-externalfetcher": "search",
     "Meta-ExternalAgent": "training", "Amazonbot": "training", "Applebot-Extended": "training",
 }
 
@@ -42,6 +43,8 @@ CRAWLER_UAS = {
     "Claude-User": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +Claude-User@anthropic.com)",
     "Googlebot": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
     "Bingbot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0.1938.76 Safari/537.36",
+    "meta-webindexer": "meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/web-crawlers)",
+    "meta-externalfetcher": "meta-externalfetcher/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/web-crawlers)",
     "Meta-ExternalAgent": "meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/crawler)",
     "Amazonbot": "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Amazonbot/0.1; +https://developer.amazon.com/support/amazonbot) Chrome/119.0.6045.214 Safari/537.36",
     "DuckAssistBot": "DuckAssistBot/1.2; (+http://duckduckgo.com/duckassistbot.html)",
@@ -53,6 +56,10 @@ CDN_CAVEAT = ("The CDN test sends each crawler's user agent from your own IP add
               "bot while letting the real one in (common for Googlebot and Bingbot), or let the fake one in "
               "while blocking the real one. Confirm a block in the CDN's bot settings or server logs before fixing it.")
 
+SCHEMA_CAVEAT = ("Static HTML check only: JSON-LD injected by client-side JavaScript (common in SPAs and some CMS "
+                 "plugins) won't appear here. Verify in a rendered browser or Google's Rich Results Test before "
+                 "reporting missing schema.")
+
 # Crawl sampling: pages buyers and AI care about first, boilerplate pages last.
 KEY_PAGE = re.compile(r"/(pricing|plans?|blogs?|articles|resources|learn|docs?|documentation|guides?|compare|comparisons?|vs|alternatives?|"
                       r"products?|features?|solutions?|platform|integrations?|use-cases?|customers?)(/|$|-)|-vs-|-alternatives?(/|$)")
@@ -62,17 +69,17 @@ BOILERPLATE = re.compile(r"/(terms|tos|privacy|legal|cookies?|careers|jobs|secur
 CTX = ssl.create_default_context()
 
 
-def fetch(url, ua=BROWSER_UA, limit=5_000_000, tries=2):
+def fetch(url, ua=BROWSER_UA, limit=5_000_000, tries=2, accept="*/*"):
     """Return (status, headers, text, final_url). status is None when the request never got an answer."""
     for attempt in range(tries):
-        result = _fetch_once(url, ua, limit)
+        result = _fetch_once(url, ua, limit, accept=accept)
         if result[0] is not None:
             return result
     return result
 
 
-def _fetch_once(url, ua, limit):
-    req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": "*/*",
+def _fetch_once(url, ua, limit, accept="*/*"):
+    req = urllib.request.Request(url, headers={"User-Agent": ua, "Accept": accept,
                                                "Accept-Encoding": "gzip"})
     try:
         with urllib.request.urlopen(req, timeout=20, context=CTX) as r:
@@ -95,6 +102,12 @@ class TextAndMeta(HTMLParser):
     def __init__(self):
         super().__init__()
         self.text, self.skip, self.jsonld, self.canonical, self.robots = [], 0, [], None, ""
+        self.title_parts, self._in_title = [], False
+        self.meta_description = ""
+        self.h1_count = 0
+        self.hreflangs = []
+        self.markdown_alternate = None
+        self.ai_catalog_link = None
         self._in_ld = False
         self._ld_buf = []
 
@@ -104,12 +117,30 @@ class TextAndMeta(HTMLParser):
             self.skip += 1
             if tag == "script" and (a.get("type") or "").lower() == "application/ld+json":
                 self._in_ld, self._ld_buf = True, []
-        if tag == "link" and (a.get("rel") or "").lower() == "canonical":
-            self.canonical = a.get("href")
-        if tag == "meta" and (a.get("name") or "").lower() in ("robots", "googlebot"):
-            self.robots += " " + (a.get("content") or "").lower()
+        if tag == "title":
+            self._in_title = True
+        if tag == "h1":
+            self.h1_count += 1
+        if tag == "link":
+            rel = (a.get("rel") or "").lower().split()
+            if "canonical" in rel:
+                self.canonical = a.get("href")
+            if "alternate" in rel and a.get("hreflang"):
+                self.hreflangs.append(a.get("hreflang"))
+            if "alternate" in rel and (a.get("type") or "").lower().startswith("text/markdown"):
+                self.markdown_alternate = a.get("href")
+            if "ai-catalog" in rel:
+                self.ai_catalog_link = a.get("href")
+        if tag == "meta":
+            name = (a.get("name") or "").lower()
+            if name in ("robots", "googlebot"):
+                self.robots += " " + (a.get("content") or "").lower()
+            elif name == "description" and not self.meta_description:
+                self.meta_description = (a.get("content") or "").strip()
 
     def handle_endtag(self, tag):
+        if tag == "title":
+            self._in_title = False
         if tag in ("script", "style", "noscript", "svg", "template"):
             self.skip = max(0, self.skip - 1)
             if tag == "script" and self._in_ld:
@@ -119,6 +150,8 @@ class TextAndMeta(HTMLParser):
     def handle_data(self, data):
         if self._in_ld:
             self._ld_buf.append(data)
+        elif self._in_title:
+            self.title_parts.append(data)
         elif not self.skip:
             self.text.append(data)
 
@@ -158,7 +191,18 @@ def page_meta(html):
     except Exception:
         pass
     text = re.sub(r"\s+", " ", " ".join(p.text)).strip()
-    return len(text), p.canonical, p.robots
+    title = re.sub(r"\s+", " ", "".join(p.title_parts)).strip()
+    return {
+        "text_chars": len(text),
+        "canonical": p.canonical,
+        "robots": p.robots,
+        "title": title,
+        "meta_description": p.meta_description,
+        "h1_count": p.h1_count,
+        "hreflangs": sorted(set(p.hreflangs)),
+        "markdown_alternate": p.markdown_alternate,
+        "ai_catalog_link": p.ai_catalog_link,
+    }
 
 
 def norm(url):
@@ -190,6 +234,7 @@ def crawl(urls, limit):
     urls = list(dict.fromkeys(urls))
     picked = (urls[:2] + crawl_order(urls[2:]))[:limit]
     rows, problems, unreachable = [], [], []
+    seen_titles = {}
     for u in picked:
         status, headers, html, final = fetch(u)
         if status is None:
@@ -197,9 +242,19 @@ def crawl(urls, limit):
             rows.append({"url": u, "status": None, "error": html})
             continue
         h = {k.lower(): v for k, v in headers.items()}
-        chars, canonical, robots = page_meta(html) if status == 200 else (0, None, "")
+        meta = page_meta(html) if status == 200 else {
+            "text_chars": 0, "canonical": None, "robots": "", "title": "",
+            "meta_description": "", "h1_count": 0, "hreflangs": [],
+            "markdown_alternate": None, "ai_catalog_link": None,
+        }
+        chars, canonical, robots = meta["text_chars"], meta["canonical"], meta["robots"]
+        title, desc, h1_count = meta["title"], meta["meta_description"], meta["h1_count"]
         noindex = "noindex" in robots or "noindex" in (h.get("x-robots-tag") or "").lower()
-        row = {"url": u, "status": status, "text_chars": chars, "canonical": canonical, "noindex": noindex}
+        row = {
+            "url": u, "status": status, "text_chars": chars, "canonical": canonical, "noindex": noindex,
+            "title": title, "title_chars": len(title), "meta_description_chars": len(desc),
+            "h1_count": h1_count, "hreflangs": meta["hreflangs"],
+        }
         rows.append(row)
         if status != 200:
             problems.append(f"{u} returned {status}.")
@@ -212,6 +267,20 @@ def crawl(urls, limit):
             problems.append(f"{u} has a canonical pointing to a different page ({canonical}).")
         if chars < 200:
             problems.append(f"{u} has only {chars} characters of text in its raw HTML (needs JavaScript to show content).")
+        if not title:
+            problems.append(f"{u} is missing a <title> tag.")
+        else:
+            norm_title = title.lower()
+            if norm_title in seen_titles:
+                problems.append(f"{u} shares the same <title> as {seen_titles[norm_title]} ({title!r}).")
+            else:
+                seen_titles[norm_title] = u
+        if not desc:
+            problems.append(f"{u} is missing a meta description.")
+        if h1_count == 0:
+            problems.append(f"{u} has no <h1> heading.")
+        elif h1_count > 1:
+            problems.append(f"{u} has {h1_count} <h1> headings (expected 1).")
     return rows, problems, unreachable
 
 
@@ -336,6 +405,50 @@ def sitemap_info(base, robots_txt):
     }, all_locs
 
 
+def probe_text_file(url, limit=500_000):
+    status, _, body, _ = fetch(url, limit=limit)
+    present = status == 200 and bool(body.strip()) and not body.lstrip().lower().startswith(("<!doctype", "<html"))
+    return {"status": status, "present": present, "lines": len(body.splitlines()) if present else 0}
+
+
+def probe_json_file(url, limit=500_000):
+    status, _, body, _ = fetch(url, limit=limit)
+    present = False
+    if status == 200 and body.strip():
+        try:
+            json.loads(body)
+            present = True
+        except Exception:
+            present = False
+    return {"status": status, "present": present}
+
+
+def check_markdown_negotiation(url):
+    status, headers, body, _ = fetch(url, limit=200_000, accept="text/markdown, text/plain;q=0.9, text/html;q=0.1")
+    h = {k.lower(): v for k, v in headers.items()}
+    ct = (h.get("content-type") or "").lower()
+    vary = (h.get("vary") or "").lower()
+    serves_md = status == 200 and ct.startswith("text/markdown")
+    return {
+        "status": status,
+        "content_type": ct.split(";")[0].strip() if ct else "",
+        "serves_markdown": serves_md,
+        "vary_accept": "accept" in vary,
+        "link_header": h.get("link", ""),
+    }
+
+
+def check_soft_404(base):
+    probe_url = base + "/__openaeo-404-check-9f3c7a2b"
+    status, _, _, final = fetch(probe_url, limit=50_000)
+    return {
+        "url": probe_url,
+        "status": status,
+        "final_url": final,
+        "soft_404": status == 200,
+    }
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("domain")
@@ -356,19 +469,40 @@ def main():
         return 2
     unreachable = []
     text, schema_types, canonical = parse_html(html) if status == 200 else ("", [], None)
-    report["homepage"] = {"status": status, "final_url": final_url,
-                          "raw_html_text_chars": len(text), "schema_types": schema_types,
-                          "canonical": canonical}
+    home_meta = page_meta(html) if status == 200 else {
+        "title": "", "meta_description": "", "h1_count": 0, "hreflangs": [],
+        "markdown_alternate": None, "ai_catalog_link": None,
+    }
+    report["homepage"] = {
+        "status": status, "final_url": final_url,
+        "raw_html_text_chars": len(text), "schema_types": schema_types,
+        "canonical": canonical, "title": home_meta["title"],
+        "meta_description_chars": len(home_meta["meta_description"]),
+        "h1_count": home_meta["h1_count"], "hreflangs": home_meta["hreflangs"],
+        "markdown_alternate": home_meta["markdown_alternate"],
+        "ai_catalog_link": home_meta["ai_catalog_link"],
+    }
+    if not schema_types:
+        report["homepage"]["schema_caveat"] = SCHEMA_CAVEAT
     if status != 200:
         problems.append(f"Homepage returned {status} to a normal browser request.")
     else:
         if len(text) < 500:
             problems.append(f"Homepage raw HTML has only {len(text)} characters of text. "
-                            "AI crawlers that don't run JavaScript see an almost empty page.")
+                            "AI crawlers that don't run JavaScript see an almost empty page (AR-READ-01).")
         if not schema_types:
-            problems.append("No JSON-LD schema on the homepage (Organization / SoftwareApplication).")
+            problems.append("No static JSON-LD schema found in the homepage HTML (Organization / SoftwareApplication). "
+                            "Verify in a rendered browser or Rich Results Test before assuming schema is absent.")
         if not canonical:
             problems.append("No canonical tag on the homepage.")
+        if not home_meta["title"]:
+            problems.append("Homepage is missing a <title> tag.")
+        if not home_meta["meta_description"]:
+            problems.append("Homepage is missing a meta description.")
+        if home_meta["h1_count"] == 0:
+            problems.append("Homepage has no <h1> heading.")
+        elif home_meta["h1_count"] > 1:
+            problems.append(f"Homepage has {home_meta['h1_count']} <h1> headings (expected 1).")
 
     # robots.txt
     r_status, _, robots_txt, _ = fetch(base + "/robots.txt")
@@ -398,11 +532,25 @@ def main():
             problems.append(f"Homepage loads for a browser but {name} gets status {c_status} or a challenge page. "
                             "The CDN or firewall may be blocking it even if robots.txt allows it (see the CDN caveat).")
 
-    # llms.txt
-    l_status, _, l_body, _ = fetch(base + "/llms.txt", limit=500_000)
-    has_llms = l_status == 200 and not l_body.lstrip().lower().startswith(("<!doctype", "<html"))
-    report["llms_txt"] = {"status": l_status, "present": has_llms,
-                          "lines": len(l_body.splitlines()) if has_llms else 0}
+    # Agent discovery & parseability files
+    report["llms_txt"] = probe_text_file(base + "/llms.txt")
+    pricing_md = probe_text_file(base + "/pricing.md")
+    if not pricing_md["present"]:
+        pricing_txt = probe_text_file(base + "/pricing.txt")
+        pricing_md = pricing_txt if pricing_txt["present"] else pricing_md
+    report["agent_discovery"] = {
+        "llms_full_txt": probe_text_file(base + "/llms-full.txt"),
+        "pricing_md": pricing_md,
+        "ai_catalog": probe_json_file(base + "/.well-known/ai-catalog.json"),
+        "markdown_negotiation": check_markdown_negotiation(base + "/"),
+    }
+
+    # Soft-404 / SPA status code check (AR-READ-02)
+    soft_404 = check_soft_404(base)
+    report["soft_404_check"] = soft_404
+    if soft_404["soft_404"]:
+        problems.append(f"Missing path {soft_404['url']} returned HTTP 200 (soft 404). "
+                        "Return HTTP 404 or 410 for nonexistent URLs so agents and crawlers don't treat dead paths as live (AR-READ-02).")
 
     # Pricing page
     p_status, _, p_html, p_url = fetch(base + args.pricing)

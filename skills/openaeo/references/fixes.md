@@ -6,9 +6,9 @@ Draft into `aeo/fixes/`, one file per fix, named after the action (`01-vs-keysto
 
 **A page for one exact buyer question.** Title is the question in the buyer's words. The first two sentences answer it directly, naming the brand only if it's a genuine answer. Then the detail: who it's for, how it works, limits, prices, a short example. AI traffic lands on pages like this, deep in the site, not on the homepage.
 
-**"<Brand> vs <Competitor>".** One per real competitor that wins answers. A table on the same criteria for both, with real numbers (price at a stated volume, limits, supported stacks). A section on where the competitor is better and who should pick it. Pages that only praise the brand get ignored, or cited for the competitor.
+**"<Brand> vs <Competitor>".** One per real competitor that wins answers. A table on the same criteria for both, with real numbers (price at a stated volume, limits, supported stacks). A section on where the competitor is better and who should pick it. Pages that only praise the brand get ignored, or cited for the competitor. Note: on ChatGPT (post-5.6), aggregator listicles and thin comparisons earn fewer citations while primary owned pages (product, docs, pricing) earn more; write comparisons for real buyer decisions and Google/Gemini/Perplexity, not as scaled GEO filler.
 
-**"Alternatives to <Competitor>" and "Alternatives to <Brand>".** People ask AI for alternatives to the brand too. Owning that page lets the brand set the comparison.
+**"Alternatives to <Competitor>" and "Alternatives to <Brand>".** People ask AI for alternatives to the brand too. Owning that page lets the brand set the comparison. For emerging brands writing a "best [category]" buyer's guide, avoid ranking yourself #1 without third-party consensus — name the category leader honestly first, then show the specific cases where your product fits better.
 
 **Use-case and persona pages.** One per persona or industry from the prompt set where the brand lost ("auth for fintech startups"). Specific requirements of that buyer, how the product meets them, a customer example if there's a real one.
 
@@ -39,6 +39,21 @@ Draft into `aeo/fixes/`, one file per fix, named after the action (`01-vs-keysto
 - Competitors are described fairly and accurately, with a source for any claim about them.
 - Prices and limits are text, not images.
 - It's about one question or one comparison, not everything.
+
+## Extractable content patterns (AEO/GEO blocks)
+
+Structure drafted pages around standalone passages an engine can lift cleanly (keep key answer blocks concise, ~40–60 words):
+
+- **Definition block ("What is X?"):** 1-sentence definition + 1–2 sentences of key characteristics and context immediately under the H2.
+- **Step-by-step block ("How to X"):** 1-sentence overview followed by a numbered list of concrete steps with bold step names.
+- **Comparison table block ("X vs Y"):** Criteria table with real numbers and a 1–2 sentence bottom-line recommendation per use case.
+- **Pros and cons block:** Balanced list of specific pros and cons ending with a clear verdict.
+- **FAQ block:** Natural-language H3 questions matching how buyers ask, each answered directly in the first sentence (50–100 words).
+- **Statistic citation & evidence sandwich:** State the claim, back it with 1–3 dated, named-source data points (never unattributed percentages), and close with the takeaway.
+
+## Accuracy claim ledger (for Step 4 wrong facts)
+
+When logging wrong or slanted claims in `aeo/accuracy.md`, record: engine & date, prompt, exact claim (including unsolicited editorial caveats), **verdict** (`accurate`, `accurate-but-incomplete`, `ambiguous`, `stale`, `false`, `subjective-framing`, `unverifiable`), **severity** (`critical` for price/legal/safety/compatibility, `high` for false comparisons or invented limits, `medium` for slanted framing, `low` for tone), likely source URL, and owner. Fix your own canonical page first, then third-party profiles, then factual correction emails.
 
 ## Shipping
 

@@ -8,7 +8,12 @@ From `results.json`:
 
 1. List the 10 domains cited most across all discovery answers. These dominate citations in the category.
 2. Save every cited URL with the answers that cite it (it's already in `results.json`; keep it).
-3. Sort the cited pages into types: the brand's own pages, competitors' own pages, lists and reviews ("best X tools"), comparisons, forums (Reddit, Hacker News, Stack Overflow), videos (YouTube), docs and GitHub, news.
+3. Sort the cited pages into types and roll them up into the **citation mix** per engine:
+   - **Owned:** the brand's own site (product, docs, pricing, blog) vs. competitors' own sites.
+   - **Earned:** trade press, independent reviews, newsletters, analysts, standards/gov/edu sites.
+   - **Community:** Reddit, YouTube, LinkedIn, forums, G2, Capterra, app marketplaces.
+
+Follow the mix per engine: if engines mostly cite company sites, fix owned pages first; if editorial/analyst sites dominate, prioritize earned coverage; if communities dominate, use `references/channels.md` (YouTube, LinkedIn, Reddit, reviews). Also extract ChatGPT's literal background fan-out queries (`references/platforms-and-volatility.md`) — if fan-outs run `site:` searches on G2, Gartner, or Reddit, those domains jump to the top of your list.
 
 ## 2. Why AI trusts their pages over yours
 
@@ -45,3 +50,8 @@ Check G2, Capterra, GitHub, Crunchbase, LinkedIn, Wikipedia or Wikidata, Product
 - Note profiles that don't exist yet where competitors have one.
 
 Output a table: site, description today, what's wrong or missing, the fix.
+
+## 6. Managing repeated "cons" and repositioning
+
+- **Repeated cons:** Check the "cons" that review aggregators and affiliates list for your brand. If a listed con reinforces a weakness models already repeat (e.g., "slow onboarding"), address it publicly with concrete specifics (real timelines, process docs, founder posts) and ask publishers for factual updates where outdated — never ask them to remove fair criticism.
+- **Repositioning, rebrands, and mergers:** AI positioning moves slowly. If the brand is moving upmarket or rebranding, record baselines for both old-segment and target-segment prompts first, update off-site profiles and reviews *before* rewriting the site, and keep pages that still win old-segment prompts until the new association appears in tracking.
