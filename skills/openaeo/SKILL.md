@@ -35,6 +35,8 @@ Load only the references needed for the current step or user question:
 | Link building & third-party authority (page-level link gap, unlinked mentions, AI-cited page prospecting, paid-link risk policy) | `references/link-building.md` |
 | Programmatic SEO at scale (12 playbooks, data defensibility, anti-thin-content QA) | `references/programmatic-seo.md` |
 | Site architecture, URL patterns, internal linking (hub-and-spoke, 3-click rule), and URL migrations | `references/site-architecture.md` |
+| Local SEO (Google Business Profile, NAP & citations, Maps vs. organic diagnosis, policy-safe reviews, location pages) | `references/local-seo.md` |
+| Open Knowledge Format (`/okf/` cross-linked Markdown bundle — honest framing, format, and when to skip) | `references/okf.md` |
 | Multilingual/multi-market AEO and AI shopping surfaces (ChatGPT Shopping, Merchant Center, Shopify/Muse, UCP) | `references/multilingual-and-commerce.md` |
 
 ## Rules
