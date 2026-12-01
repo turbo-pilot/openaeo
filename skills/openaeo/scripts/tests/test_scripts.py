@@ -38,8 +38,25 @@ assert hosts == ["blog.x.io", "docs.x.io"]
 
 # 7. new user agents
 for t in ["Googlebot", "Bingbot", "ChatGPT-User", "Claude-User", "Perplexity-User", "Meta-ExternalAgent",
-          "Amazonbot", "DuckAssistBot", "MistralAI-User"]:
+          "meta-webindexer", "meta-externalfetcher", "Amazonbot", "DuckAssistBot", "MistralAI-User"]:
     assert t in sc.ROBOTS_TOKENS and t in sc.CRAWLER_UAS, t
+
+# 7b. on-page SEO & agent-discovery HTML extraction
+sample_html = (
+    '<html><head>'
+    '<title>Acme Auth</title>'
+    '<meta name="description" content="Auth for B2B SaaS">'
+    '<link rel="canonical" href="https://acme.dev/">'
+    '<link rel="alternate" hreflang="en" href="https://acme.dev/">'
+    '<link rel="alternate" hreflang="fr" href="https://acme.dev/fr/">'
+    '<link rel="alternate" type="text/markdown" href="/index.md">'
+    '<link rel="ai-catalog" href="/.well-known/ai-catalog.json">'
+    '</head><body><h1>Acme Auth</h1><p>Hello world</p></body></html>'
+)
+meta = sc.page_meta(sample_html)
+assert meta["title"] == "Acme Auth" and meta["meta_description"] == "Auth for B2B SaaS"
+assert meta["h1_count"] == 1 and meta["hreflangs"] == ["en", "fr"]
+assert meta["markdown_alternate"] == "/index.md" and meta["ai_catalog_link"] == "/.well-known/ai-catalog.json"
 
 # 4. relative canonical resolved before comparing (served locally)
 os.chdir(os.path.join(HERE, "fixture", "site"))
@@ -55,7 +72,11 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 base = f"http://127.0.0.1:{srv.server_address[1]}"
 rows, problems, _ = sc.crawl([base + "/pricing/"], 1)
 print("crawl problems:", problems)
-assert rows[0]["canonical"] == "/pricing" and not problems
+assert rows[0]["canonical"] == "/pricing" and rows[0]["title"] == "Pricing" and rows[0]["h1_count"] == 1 and not problems
+s404 = sc.check_soft_404(base)
+assert s404["status"] == 404 and not s404["soft_404"], s404
+md_probe = sc.check_markdown_negotiation(base + "/pricing/")
+assert md_probe["status"] == 200 and not md_probe["serves_markdown"], md_probe
 srv.shutdown()
 print("site_check fixture checks passed")
 
