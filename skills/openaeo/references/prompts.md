@@ -57,6 +57,21 @@ Add 5, ids b01 to b05, type `branded`:
 
 These are only for the accuracy check in Step 4. Keep them out of the scoreboard.
 
+## Diagnostic control prompts (optional, for ongoing tracking)
+
+When tracking over time, add 2–3 control prompts with known outcomes (a brand-name prompt where you should always appear, and an unrelated category where you should never appear). If controls move unexpectedly, the engine or collection setup drifted — not your site.
+
+## Multi-turn buying journeys (optional deep dive)
+
+Commercial conversations rarely end after one prompt: the opening prompt pulls the initial sources, and follow-up turns decide who stays on the shortlist. For your 2–3 highest-value buying topics, test a 3-to-4-turn sequence in one session:
+
+1. **Opening / shortlist:** "What tools do teams use for [job]?"
+2. **Constraint:** "Which of these work for [team size / budget / stack]?"
+3. **Validation / risk:** "What do users complain about with [Brand], or can we migrate from [Competitor]?"
+4. **Choice:** "Which would you pick for a team like ours?"
+
+Record at which turn the brand appears, gets dropped, or gets warned against — the turn where you fall off is the exact content or proof gap to fix.
+
 ## Bad and good
 
 | Bad | Why | Good |

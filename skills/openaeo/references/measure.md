@@ -35,9 +35,24 @@ Add "ChatGPT / AI assistant" as an option to the signup, demo or onboarding form
 
 Tie the AI referral channel to the conversion event they already track (signup, demo booked, trial started). In GA4, mark that event as a key event and compare it by channel. In PostHog, build a funnel from `$pageview` with an AI referring domain to the signup event.
 
-## 4. The softer signals
+## 4. The softer signals and four-layer attribution
 
-Branded search impressions in Google Search Console, and direct traffic. Both tend to rise when AI names a brand more often, but both have other causes too. Use them as supporting evidence, never as proof on their own.
+Most buyers influenced by AI never click an AI referral link — they read a recommendation, then search your brand or type your URL hours or days later. Report four layers separately so visibility is never conflated with revenue:
+
+1. **Exposure:** mentions, recommendations, position, mention framing, and citations (`aeo/results.json`).
+2. **Immediate behavior:** AI referral sessions and landing pages (GA4/PostHog channel above).
+3. **Delayed behavior:** branded search impressions (Search Console) and direct visits to exposed pages over 1-hour, 24-hour, and 7-day windows after a change.
+4. **Business outcome:** signups, demos, qualified pipeline, and revenue in your CRM (deduplicated across layers), plus "What did you ask the AI?" in your self-reported field and sales-call notes.
+
+## 5. Evaluation designs and honest reporting
+
+Pick the strongest design you can run, and state which one you used:
+
+- **Holdout (highest confidence):** leave comparable pages, products, or markets untouched while shipping fixes to the rest.
+- **Matched comparison / Interrupted time series (medium):** compare against similar untouched pages, or track a stable baseline before one clear ship date.
+- **Pre/post on a stable cohort (low):** easiest, but confounders (campaigns, press, seasonality, model updates) can swamp it.
+
+Label every finding accurately: an **observation** ("branded search rose 18%"), an **association** ("pages with more AI mentions saw more direct visits"), or a **causal result** ("treated pages moved while holdout pages did not").
 
 ## Write it down
 

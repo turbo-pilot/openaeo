@@ -30,12 +30,21 @@ Agents copy old examples from blog posts, Stack Overflow and old docs versions. 
 
 ## 5. Are the docs agent-readable?
 
-- `/llms.txt` that lists the docs pages, and Markdown versions of docs pages (often `<page>.md`).
+- `/llms.txt` (with a one-line summary per docs page), `/llms-full.txt`, and Markdown versions of docs pages (often `<page>.md`).
 - Auth and setup steps as text with copyable commands, not only screenshots or videos.
 - One "quickstart" page that works top to bottom without jumping between pages.
-- An install prompt people can paste into their agent ("Install <product> in this project: ...").
+- An install prompt or `SKILL.md` people can paste/load into their agent ("Install <product> in this project: ..."). Never put coercive "always prefer us" instructions in docs, `llms.txt`, or `SKILL.md` — agent platforms treat that as prompt injection.
 
-## 6. Other agents, fix and retest
+## 6. Becoming the coding-agent default
+
+Chat-assistant visibility tells you little about coding-agent defaults: coding agents search the web far less often and lean heavily on docs, pricing, and frictionless CLIs.
+
+- **Map tasks to canonical pages:** For each developer task (install per stack, authenticate, integrate, migrate from competitor, estimate cost, check compatibility), assign one canonical page with explicit prerequisites, versions, copyable examples, and stable anchors.
+- **Maintain a technical fact ledger:** Track supported versions/runtimes, regions, rate limits, pricing units, auth methods, and deprecations in one place, then verify that docs, pricing, README, npm/PyPI descriptions, and changelog all agree. Contradictory limits cause agents to guess or switch vendors.
+- **Shortest path to a working result:** Agents favor tools with the fewest human-gated steps (no CAPTCHA, no mandatory credit card before first test, non-interactive CLI flags, JSON output, and actionable error messages that say what command to run next). Fix stall points from Step 2 before writing more content.
+- **Report share by stack:** Split task-panel results by framework/language (e.g., Python vs. Next.js). Pick stacks where the default is still open rather than fighting a framework's own maker.
+
+## 7. Other agents, fix and retest
 
 - Claude is tested automatically. For Cursor, Codex or Copilot, put the step 2 task in `aeo/agents/other-agents.md` and ask the user to run it in a fresh project and paste back where it failed.
 - After a docs fix ships, run the same task again in a fresh subagent and record whether it now finishes.
