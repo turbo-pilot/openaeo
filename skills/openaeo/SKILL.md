@@ -32,6 +32,7 @@ Load only the references needed for the current step or user question:
 | Per-engine index/ranking mechanics (Google AIO, ChatGPT, Perplexity, Copilot, Claude/Brave, Meta/Muse), ChatGPT 5.6 format shift, DevTools fan-out extraction | `references/platforms-and-volatility.md` |
 | YouTube text-layer anatomy, LinkedIn per-engine surfaces & `noindex` check, podcasts, communities | `references/channels.md` |
 | Technical & on-page SEO foundations (CWV, titles, H1s, internal links, hreflang, positions 8–20) and JSON-LD schema (`@graph`, retired Google rich results, JS-schema caveat) | `references/seo-and-schema.md` |
+| Link building & third-party authority (page-level link gap, unlinked mentions, AI-cited page prospecting, paid-link risk policy) | `references/link-building.md` |
 | Multilingual/multi-market AEO and AI shopping surfaces (ChatGPT Shopping, Merchant Center, Shopify/Muse, UCP) | `references/multilingual-and-commerce.md` |
 
 ## Rules
