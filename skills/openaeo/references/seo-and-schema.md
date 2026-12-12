@@ -87,5 +87,62 @@ Priority types by page:
 - **Product / SaaS:** `SoftwareApplication` or `Product` with `Offer` (`price`, `priceCurrency`, `availability`).
 - **Blog / Guides:** `Article` or `BlogPosting` (`headline`, `author`, `datePublished`, `dateModified`).
 - **Site navigation:** `BreadcrumbList` mirroring URL hierarchy.
+- **About and team pages:** `Person` per named owner or expert, linked to the business (template below).
+
+### Person and LocalBusiness for About and team pages
+
+Mark up each named owner or expert on the About or team page as a `Person` linked to the business ([ChrisSimpson on X, 2026-12-10](https://x.com/ChrisSimpson/status/2131092080503980401)). Use the most specific `LocalBusiness` subtype that fits (`ProfessionalService`, `LegalService`, `Dentist`, and so on). The names below are invented, and the Wikipedia and Wikidata entities are real.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ProfessionalService",
+      "@id": "https://example.com/#business",
+      "name": "Example Studio Architects",
+      "url": "https://example.com",
+      "image": "https://example.com/studio.jpg",
+      "telephone": "+1-604-555-0100",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "100 Example St",
+        "addressLocality": "Vancouver",
+        "addressRegion": "BC",
+        "postalCode": "V6K 0A1",
+        "addressCountry": "CA"
+      },
+      "sameAs": ["https://www.linkedin.com/company/example-studio-architects"]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://example.com/about/#jane-doe",
+      "name": "Jane Doe",
+      "jobTitle": "Principal Architect",
+      "worksFor": { "@id": "https://example.com/#business" },
+      "image": "https://example.com/team/jane-doe.jpg",
+      "alumniOf": {
+        "@type": "CollegeOrUniversity",
+        "name": "University of British Columbia",
+        "sameAs": ["https://en.wikipedia.org/wiki/University_of_British_Columbia", "https://www.wikidata.org/wiki/Q391028"]
+      },
+      "memberOf": {
+        "@type": "Organization",
+        "name": "Architectural Institute of British Columbia",
+        "url": "https://aibc.ca"
+      },
+      "sameAs": ["https://www.linkedin.com/in/jane-doe-example"],
+      "knowsAbout": [
+        { "@type": "Thing", "name": "Passive house", "sameAs": ["https://en.wikipedia.org/wiki/Passive_house", "https://www.wikidata.org/wiki/Q464221"] },
+        { "@type": "Thing", "name": "Sustainable architecture", "sameAs": ["https://en.wikipedia.org/wiki/Sustainable_architecture", "https://www.wikidata.org/wiki/Q185035"] }
+      ]
+    }
+  ]
+}
+```
+
+- Every value must match what the page shows: the name, job title, photo, school, memberships and topics. Don't mark up a credential the page doesn't state.
+- Link `worksFor` to the business by its `@id`, so engines read one graph, not two loose entities.
+- Point `alumniOf`, `knowsAbout` and `sameAs` at stable entity pages: Wikipedia, Wikidata and the person's own profiles. Use real photos, not AI-generated ones.
 
 Validate all markup with both [Schema.org Validator](https://validator.schema.org/) and Google's [Rich Results Test](https://search.google.com/test/rich-results).

@@ -66,6 +66,14 @@ From reading winning pages (see [deciding-what-to-fix.md](deciding-what-to-fix.m
 
 In one case a pull request with our article was merged with no review comments, and the receiving repository's automated content checks passed a draft we had rejected, because the checks only covered a hardcoded list of existing pages. Don't assume someone downstream will catch it. The author, human or agent, owns the check.
 
+## Show who wrote it and how
+
+From an SEO and GEO audit checklist ([NicholasDulait on X, 2026-11-29](https://x.com/NicholasDulait/status/2126945243022893267)):
+
+- Name the author and add a short bio: role, why they know the subject, and a link to their profile. Use a real photo or none. An AI-generated author photo undercuts the trust the byline is meant to add.
+- On any page that compares or ranks, add a "how we compared" box near the top: the criteria, the sources, and the date the facts were checked.
+- Keep numbers consistent across pages. If the pricing page says $49 and a comparison page says $39, engines get two facts and may quote the wrong one.
+
 ## Review checklist
 
 Run on every page before it goes live:
@@ -80,3 +88,6 @@ Run on every page before it goes live:
 - [ ] Headings written for this page, not a template.
 - [ ] Prices and limits are text, not images.
 - [ ] No dead links.
+- [ ] A named author with a bio, and no AI-generated author photo.
+- [ ] Comparisons and rankings have a "how we compared" box with criteria, sources and the date.
+- [ ] Prices, limits and counts match the same numbers on every other page.
