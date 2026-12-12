@@ -29,6 +29,7 @@ Maintain one canonical record per real location: exact real-world business name 
 
 - Clean up conflicting records and merge true duplicates on maps, local/chamber, and industry directories customers actually use before creating new listings.
 - Never publish a private home address just to satisfy a citation checklist.
+- Claim the location's ChatGPT Business Hub profile (`chatgpt.com/business-hub`) and keep its name, hours and contact details identical to the canonical record. It reports ChatGPT mentions and website clicks. OpenAI says claiming a profile does not change visibility ([OpenAI](https://help.openai.com/en/articles/20001635-setting-up-your-business-on-chatgpt)), so the gain is correct facts and measurement.
 
 ## 4. Reviews (policy-safe)
 

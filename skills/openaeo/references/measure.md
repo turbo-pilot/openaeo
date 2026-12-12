@@ -39,7 +39,7 @@ Tie the AI referral channel to the conversion event they already track (signup, 
 
 Most buyers influenced by AI never click an AI referral link — they read a recommendation, then search your brand or type your URL hours or days later. Report four layers separately so visibility is never conflated with revenue:
 
-1. **Exposure:** mentions, recommendations, position, mention framing, and citations (`aeo/results.json`).
+1. **Exposure:** mentions, recommendations, position, mention framing, and citations (`aeo/results.json`), plus ChatGPT mentions and website clicks from a claimed ChatGPT Business Hub profile (`chatgpt.com/business-hub`). OpenAI says claiming a profile does not change visibility, so it measures exposure and does not raise it.
 2. **Immediate behavior:** AI referral sessions and landing pages (GA4/PostHog channel above), plus Google AI clicks and CTR by page from Search Console's Generative AI performance report.
 3. **Delayed behavior:** branded search impressions (Search Console), impression share in Search Console's AI query groups (added 2026-12-01, [Google Search Central](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights)), and direct visits to exposed pages over 1-hour, 24-hour, and 7-day windows after a change.
 4. **Business outcome:** signups, demos, qualified pipeline, and revenue in your CRM (deduplicated across layers), plus "What did you ask the AI?" in your self-reported field and sales-call notes.
