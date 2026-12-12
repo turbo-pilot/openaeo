@@ -27,6 +27,20 @@ For a different total, keep the same proportions, with at least 1 prompt of each
 
 Write each category prompt twice: once in the words the category uses about itself, once in the words a buyer uses. This is how Jam builds its own audits (`references/jam-data.md`): in buyer-words prompts, ban the category's product words. Not "best transactional email API" but "my password reset emails keep going to spam". If the brand shows up for one and not the other, that gap is usually the biggest finding of the audit. Aim for about half of the discovery prompts in buyer words.
 
+## Local businesses
+
+For a business that serves a place (`references/local-seo.md`), put the town or neighbourhood in most discovery prompts, because local buyers ask with a place in the prompt. Templates, shown for an invented plumber in Kitsilano:
+
+| Template | type | words | Example |
+|---|---|---|---|
+| best [service] in [town or neighbourhood] | best | category | "best plumber in kitsilano" |
+| [service] in [town] open now | persona | category | "plumber in vancouver open now" |
+| [service] near me | persona | category | "emergency plumber near me" |
+| [specific job] in [town] | best | category | "tankless water heater install vancouver" |
+| the problem, with the place | best | buyer | "my basement is flooding who do i call in kitsilano" |
+
+Run "near me" prompts from inside the service area, because the engine answers for the location it detects. Each month, run 5 local prompts in 3 fresh chats each (`references/local-seo.md`).
+
 ## Rules
 
 - Never name the brand in a discovery prompt. "Is Lumen good?" only measures whether the AI knows the name.
