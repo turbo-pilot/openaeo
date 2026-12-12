@@ -15,6 +15,8 @@ From `results.json`:
 
 Follow the mix per engine: if engines mostly cite company sites, fix owned pages first; if editorial/analyst sites dominate, prioritize earned coverage; if communities dominate, use `references/channels.md` (YouTube, LinkedIn, Reddit, reviews). Also extract ChatGPT's literal background fan-out queries (`references/platforms-and-volatility.md`) — if fan-outs run `site:` searches on G2, Gartner, or Reddit, those domains jump to the top of your list.
 
+Do the same for Claude with the `stream-json` capture (`SKILL.md` Step 2). Flag every first search that adds competitor names the buyer never typed and leaves the brand out. Claude chose that shortlist before reading any page, so the brand has to appear on the pages those searches return.
+
 ## 2. Why AI trusts their pages over yours
 
 For each prompt the brand loses (a competitor recommended, the brand not, or named lower):
