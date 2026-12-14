@@ -39,6 +39,14 @@ What we saw across about 75 audits' worth of AI answers, plus what failed for in
 8. Link it from your pricing and product pages, and include it in llms.txt and the sitemap.
 9. Re-run the questions it targets after a few weeks. If you are retrieved but not named, add facts; if you are not retrieved, work on placement.
 
+## Trust checks before you publish
+
+These come from an SEO and GEO audit checklist ([NicholasDulait on X, 2026-11-29](https://x.com/NicholasDulait/status/2126945243022893267)), not from our citation data:
+
+- **A named author with a bio.** Say who wrote the comparison and why they can judge it. Use a real photo or none, never an AI-generated one.
+- **A "how we compared" box.** Put the criteria, the sources and the date the facts were checked near the top.
+- **The same numbers as your other pages.** Prices, limits and plan sizes in the table must match the pricing page and docs. The [content quality checklist](../method/content-quality.md#review-checklist) covers the rest.
+
 ## When the rival is "build it yourself"
 
 For one backend platform, the job-answer rival was a stack (a database plus a server plus a cache plus a socket layer). Write that comparison: what it takes to build, run and scale it yourself, and when that is the right choice.
