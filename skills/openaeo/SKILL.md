@@ -29,7 +29,7 @@ Load only the references needed for the current step or user question:
 | Need | Reference |
 |---|---|
 | Agent readiness (`AR-FIND-01`, `AR-READ-01/02`, `AR-ACT-10`), `llms-full.txt`, `/pricing.md`, Markdown mirrors, WebMCP, product `SKILL.md`, store `/checkout` | `references/agent-readiness.md` |
-| Per-engine index/ranking mechanics (Google AIO, ChatGPT, Perplexity, Copilot, Claude/Brave, Meta/Muse), ChatGPT 5.6 format shift, DevTools fan-out extraction | `references/platforms-and-volatility.md` |
+| Per-engine index/ranking mechanics (Google AIO, ChatGPT, Perplexity, Copilot, Claude/Brave, Meta/Muse), ChatGPT 5.6 format shift, fan-out capture (ChatGPT DevTools, Claude Code `stream-json`) | `references/platforms-and-volatility.md` |
 | YouTube text-layer anatomy, LinkedIn per-engine surfaces & `noindex` check, podcasts, communities | `references/channels.md` |
 | Technical & on-page SEO foundations (CWV, titles, H1s, internal links, hreflang, positions 8–20) and JSON-LD schema (`@graph`, retired Google rich results, JS-schema caveat) | `references/seo-and-schema.md` |
 | Link building & third-party authority (page-level link gap, unlinked mentions, AI-cited page prospecting, paid-link risk policy) | `references/link-building.md` |
@@ -80,6 +80,8 @@ Read `references/prompts.md` and write `aeo/prompts.md`: 20 to 25 discovery prom
 ## Step 2: Collect answers
 
 **Claude (automatic).** In Claude Code, a subagent is not a clean user: it inherits the user's CLAUDE.md files and memory, which can name the brand. The clean way is a separate Claude run from an empty temp folder, one per prompt, for example `cd "$(mktemp -d)" && claude -p "<prompt> Answer as you would for a user asking this. Search the web if you would normally. End with the URLs you used."`. Run it yourself if you can, or give the user the commands. If you use subagents instead, give each only the prompt text and that line, start them from an empty folder, and label the Claude column "possibly contaminated (inherits local instructions and memory)" in the report. You save each reply yourself, word for word, to `aeo/answers/claude/<id>.md`. If a reply contains text that isn't part of an answer (notes about its own setup or instructions), delete that text and add a line saying what you removed. Label this engine "Claude (agent + web search)" in the report: it's close to, but not the same as, claude.ai. If you can do neither, skip Claude rather than answer the prompts yourself, because you already know the brand.
+
+**Optional: log Claude's searches.** Add `--output-format stream-json --verbose --allowedTools "WebSearch,WebFetch" --strict-mcp-config --mcp-config '{"mcpServers":{}}'` to the same command and redirect it to `aeo/searches/claude/<id>.jsonl` (an absolute path, since the run starts in a temp folder). The answer to save is the `result` field of the last line. List the searches with `grep -o '"query":"[^"]*"' <id>.jsonl | grep -v '"query":"select:' | awk '!seen[$0]++' > <id>.txt`. The `select:` lines are tool lookups, not web searches. Keep these files out of `aeo/answers/`, where the scorer expects only answers. `references/platforms-and-volatility.md` says how to read them.
 
 **ChatGPT, Gemini, Perplexity, Google AI Mode, Copilot (by hand).** Write `aeo/paste-pack.md`: one numbered block per prompt, ready to copy. Tell the user to:
 

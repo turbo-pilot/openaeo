@@ -38,7 +38,7 @@ Third-party citation mixes can shift overnight: ChatGPT's August 2026 retrieval 
 
 ## Query fan-out and the Fact-Family Matrix
 
-Google AI features and ChatGPT both fan out a single buyer prompt into multiple concurrent background searches.
+Google AI features, ChatGPT and Claude all turn a single buyer prompt into several background searches.
 
 ### DIY diagnostic: extract ChatGPT's real fan-out queries
 
@@ -46,6 +46,14 @@ Google AI features and ChatGPT both fan out a single buyer prompt into multiple 
 2. Open browser DevTools → Network tab and refresh the conversation (`/c/<id>`).
 3. Inspect the conversation JSON payload and search for `queries`.
 4. Review the literal background searches ChatGPT ran.
+
+### DIY diagnostic: log Claude Code's searches
+
+1. Run the prompt with `claude -p "<prompt>" --output-format stream-json --verbose` from an empty folder. `SKILL.md` Step 2 has the full command, which also allows web tools and drops local MCP servers.
+2. Pull the searches with `grep -o '"query":"[^"]*"' <id>.jsonl | grep -v '"query":"select:' | awk '!seen[$0]++'`.
+3. Compare the first search with the prompt. List every brand name in the search that the buyer never typed.
+
+A first search that adds competitor names and leaves the brand out means Claude picked its shortlist before it read a page. In Jam's course ([2026-12-04](https://x.com/notdwd/status/2128961952403849361)), 14 of 15 Claude Code runs that searched added brand names to their first search, and 57 of those 59 brands appeared in the answer. The same course cites AirOps data: 32.9% of cited pages came from follow-up searches, not the first one. Both are dated vendor data, so check them against your own runs.
 
 **How to use fan-out queries:**
 - If fan-outs run `site:` searches on specific third-party domains (G2, Gartner, Capterra, Reddit), prioritize those profiles ahead of new blog posts.
