@@ -14,7 +14,7 @@ Ask the user which tool they use, and give the exact steps for that one. If you 
 
 ChatGPT also tags many of the links it shows: `utm_source=chatgpt.com` or `utm_source=openai`, depending on where in the answer the link appears (cited sources often carry `utm_source=openai`). Count visits with either value as AI traffic too: in GA4 add "Session source matches regex `chatgpt\.com|openai`" to the same channel, and in PostHog break down by `utm_source`. A visit can carry the tag with no referrer, or the referrer with no tag.
 
-Note for the user: many AI visits arrive with no referrer and no tag (copied links, app traffic), so this undercounts. Google AI Mode and AI Overview clicks are worse: they arrive as ordinary Google organic search, and analytics can't tell them apart from a normal search click. Search Console doesn't split them out either, so treat Google's AI surfaces as invisible in analytics and measure them by the answers themselves.
+Note for the user: many AI visits arrive with no referrer and no tag (copied links, app traffic), so this undercounts. Google AI Mode and AI Overview clicks arrive as ordinary Google organic search, so analytics can't tell them apart from a normal search click. Read them in Search Console instead: the Generative AI performance report shows clicks, impressions and CTR for AI Overviews and AI Mode on all properties since 2026-08-31 ([Google](https://support.google.com/webmasters/answer/16984139)). Export the last 30 days by page as the baseline.
 
 ## AI crawler hits in server logs
 
@@ -40,8 +40,8 @@ Tie the AI referral channel to the conversion event they already track (signup, 
 Most buyers influenced by AI never click an AI referral link — they read a recommendation, then search your brand or type your URL hours or days later. Report four layers separately so visibility is never conflated with revenue:
 
 1. **Exposure:** mentions, recommendations, position, mention framing, and citations (`aeo/results.json`).
-2. **Immediate behavior:** AI referral sessions and landing pages (GA4/PostHog channel above).
-3. **Delayed behavior:** branded search impressions (Search Console) and direct visits to exposed pages over 1-hour, 24-hour, and 7-day windows after a change.
+2. **Immediate behavior:** AI referral sessions and landing pages (GA4/PostHog channel above), plus Google AI clicks and CTR by page from Search Console's Generative AI performance report.
+3. **Delayed behavior:** branded search impressions (Search Console), impression share in Search Console's AI query groups (added 2026-12-01, [Google Search Central](https://developers.google.com/search/blog/2026/12/search-generative-ai-insights)), and direct visits to exposed pages over 1-hour, 24-hour, and 7-day windows after a change.
 4. **Business outcome:** signups, demos, qualified pipeline, and revenue in your CRM (deduplicated across layers), plus "What did you ask the AI?" in your self-reported field and sales-call notes.
 
 ## 5. Evaluation designs and honest reporting
